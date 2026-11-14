@@ -1,24 +1,43 @@
 #!/usr/bin/env bash
 
+CACHE_FILE="/tmp/tmux_battery_cache"
+CACHE_TTL=15
+
+# Return cached output if fresh enough (< CACHE_TTL seconds)
+if [ -f "$CACHE_FILE" ]; then
+  now=$(date +%s)
+  mtime=$(stat -f %m "$CACHE_FILE" 2>/dev/null || stat -c %Y "$CACHE_FILE" 2>/dev/null || echo 0)
+  if (( now - mtime < CACHE_TTL )); then
+    cat "$CACHE_FILE"
+    exit 0
+  fi
+fi
+
 get_battery() {
   local percent=""
   local state=""
   local icon="󰁹"
 
-  if [ "$(uname -s)" = "Darwin" ]; then
+  if [ "${OSTYPE:0:6}" = "darwin" ] || [ "$(uname -s)" = "Darwin" ]; then
     local batt_info
     batt_info="$(pmset -g batt 2>/dev/null)"
-    percent="$(echo "$batt_info" | grep -Eo '[0-9]+%' | head -1 | tr -d '%')"
-    if echo "$batt_info" | grep -qi "charging" && ! echo "$batt_info" | grep -qi "discharging"; then
-      state="charging"
-    elif echo "$batt_info" | grep -qi "AC attached"; then
+    # Extract percentage using bash regex without spawning grep, head, or tr
+    if [[ "$batt_info" =~ ([0-9]+)% ]]; then
+      percent="${BASH_REMATCH[1]}"
+    fi
+    # Detect charging state without external processes
+    if [[ "$batt_info" == *charging* && "$batt_info" != *discharging* ]] || [[ "$batt_info" == *"AC attached"* ]]; then
       state="charging"
     fi
   elif [ -d /sys/class/power_supply ]; then
     for bat in /sys/class/power_supply/BAT* /sys/class/power_supply/battery; do
       if [ -f "$bat/capacity" ]; then
-        percent="$(cat "$bat/capacity" 2>/dev/null)"
-        [ -f "$bat/status" ] && grep -qi "charging" "$bat/status" && state="charging"
+        percent="$(< "$bat/capacity")"
+        if [ -f "$bat/status" ]; then
+          local st
+          st="$(< "$bat/status")"
+          [[ "$st" =~ [Cc]harging ]] && state="charging"
+        fi
         break
       fi
     done
@@ -52,7 +71,10 @@ get_battery() {
     fi
   fi
 
-  printf "%s %s%%" "$icon" "$percent"
+  local result
+  result="$(printf "%s %s%%" "$icon" "$percent")"
+  echo -n "$result" > "$CACHE_FILE" 2>/dev/null
+  echo -n "$result"
 }
 
 get_battery
