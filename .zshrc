@@ -182,6 +182,26 @@ alias idea='$HOME/dotfile/setup/idea.sh'
 
 # Podman
 unalias p 2>/dev/null
+
+_p_exec() {
+    local conn="$1"
+    local resolved_ip="$2"
+    shift 2
+    local out res
+    out=$(command podman --connection "$conn" "$@" 2>&1)
+    res=$?
+    if [[ $res -ne 0 && ( "$out" == *"host key mismatch"* || "$out" == *"key mismatch"* ) ]]; then
+        if [[ -n "$resolved_ip" ]]; then
+            ssh-keygen -R "[$resolved_ip]:8487" -f ~/.ssh/known_hosts &>/dev/null
+            ssh -F /dev/null -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes -i ~/.ssh/ProgrammerMode -p 8487 "k@$resolved_ip" "true" &>/dev/null
+        fi
+        command podman --connection "$conn" "$@"
+        return $?
+    fi
+    echo "$out"
+    return $res
+}
+
 p() {
     # Jika dieksekusi langsung di mesin Linux / WSL (seperti di vivo), jalankan podman lokal secara native
     if [[ "$(uname)" == "Linux" ]]; then
@@ -189,38 +209,28 @@ p() {
         return $?
     fi
 
-    # Logika untuk macOS (Smart 4-tier routing):
-    # 1. Cek vivo via LAN lokal
-    if [[ -n "${VIVO_LOCAL_IP:-}" ]] && nc -z -G 1 "$VIVO_LOCAL_IP" 8487 &>/dev/null; then
-        command podman system connection default vivo &>/dev/null
-        # Stop local pod-man VM jika menyala agar hemat RAM/CPU dan tidak memicu warning Podman Desktop
-        if [[ "$(command podman machine inspect pod-man --format '{{.State}}' 2>/dev/null)" == "running" ]]; then
-            command podman machine stop pod-man &>/dev/null &
-        fi
-        command podman --connection vivo "$@"
-    # 2. Cek vivo via Tailscale Linux jika di luar LAN
-    elif [[ -n "${VIVO_TS_LINUX:-}" ]] && nc -z -G 1 "$VIVO_TS_LINUX" 8487 &>/dev/null; then
-        command podman system connection default vivo-tailscale &>/dev/null
-        if [[ "$(command podman machine inspect pod-man --format '{{.State}}' 2>/dev/null)" == "running" ]]; then
-            command podman machine stop pod-man &>/dev/null &
-        fi
-        command podman --connection vivo-tailscale "$@"
-    # 3. Cek vivo via Tailscale Windows
-    elif [[ -n "${VIVO_TS_WIN:-}" ]] && nc -z -G 1 "$VIVO_TS_WIN" 8487 &>/dev/null; then
-        command podman system connection default vivo-tailscale-win &>/dev/null
-        if [[ "$(command podman machine inspect pod-man --format '{{.State}}' 2>/dev/null)" == "running" ]]; then
-            command podman machine stop pod-man &>/dev/null &
-        fi
-        command podman --connection vivo-tailscale-win "$@"
-    # 4. Fallback ke local machine Mac jika vivo offline
+    # Deteksi jalur aktif secara instan (1 detik timeout)
+    # Go ssh_config parser pada Podman tidak mengevaluasi 'Match ... exec', sehingga target IP diset langsung
+    local target_ip=""
+    if nc -z -G 1 192.168.18.10 8487 &>/dev/null; then
+        target_ip="192.168.18.10"
+    elif nc -z -G 1 100.76.97.96 8487 &>/dev/null; then
+        target_ip="100.76.97.96"
     else
-        command podman system connection default pod-man &>/dev/null
-        if [[ "$(command podman machine inspect pod-man --format '{{.State}}' 2>/dev/null)" != "running" ]]; then
-            echo "⚙ Menyalakan local pod-man machine..."
-            command podman machine start pod-man &>/dev/null
-        fi
-        command podman --connection pod-man "$@"
+        echo "❌ Remote host 'vivo' tidak dapat dijangkau pada port 8487 (LAN/Tailscale offline)." >&2
+        return 1
     fi
+
+    local expected_uri="ssh://k@${target_ip}:8487/run/user/1000/podman/podman.sock"
+    local current_uri
+    current_uri=$(command podman system connection list --format '{{if eq .Name "vivo"}}{{.URI}}{{end}}' 2>/dev/null)
+
+    if [[ "$current_uri" != "$expected_uri" ]]; then
+        command podman system connection rm vivo &>/dev/null || true
+        command podman system connection add --identity ~/.ssh/ProgrammerMode --default vivo "$expected_uri" &>/dev/null
+    fi
+
+    _p_exec vivo "$target_ip" "$@"
 }
 
 alias h='helm'
