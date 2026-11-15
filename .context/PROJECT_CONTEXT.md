@@ -6,10 +6,11 @@ Menyediakan lingkungan pengembangan software yang terstandardisasi, terautomasi,
 ## System Boundary
 - **Dalam Cakupan (In Scope)**:
   - Dotfiles shell (`.zshenv`, `.zprofile`, `.zshrc`, `.zsh_history`, `.vimrc`).
-  - Terminal configs ([config.ghostty](file:///config.ghostty), [.tmux.conf](file:///.tmux.conf), [ka-tmux/](file:///ka-tmux)).
-  - Editor config ([nvim/](file:///nvim)).
-  - Script instalasi otomatis sistem dan symlink provisioning ([install.sh](file:///install.sh)).
-  - Helper scripts setup development tooling ([setup/](file:///setup), [swap.sh](file:///swap.sh), [script/swbr.sh](file:///script/swbr.sh)).
+  - Terminal configs ([config.ghostty](config.ghostty), [.tmux.conf](.tmux.conf), [ka-tmux/kanggara.tmux](ka-tmux/kanggara.tmux)).
+  - Editor config ([nvim/init.lua](nvim/init.lua)).
+  - Script instalasi otomatis sistem dan symlink provisioning ([install.sh](install.sh)).
+  - Helper scripts setup development tooling (`setup/`, [swap.sh](swap.sh), [script/swbr.sh](script/swbr.sh), [script/selenium-cli.sh](script/selenium-cli.sh)).
+  - Pengaturan metrik menu bar native macOS ([Stats.plist](Stats.plist)).
 - **Di Luar Cakupan (Out of Scope)**:
   - Manajemen rahasia pribadi dan kredensial (didelegasikan ke `~/.zshrc.secret` dan `~/.ssh/`).
   - Manajemen lisensi OS atau software pihak ketiga berbayar.
@@ -37,8 +38,8 @@ Menyediakan lingkungan pengembangan software yang terstandardisasi, terautomasi,
 - **Security Constraint**: Tidak boleh ada private key, API token, atau password yang di-commit ke Git tracking.
 
 ## Coding Conventions & Standards
-- Shell Scripting: Validasi terhadap ShellCheck via GitHub Actions dan verifikasi lokal otomatis via [.githooks/pre-commit](file:///.githooks/pre-commit) (`zsh -n` dan `shellcheck`).
-- Idempotency & Safety: Seluruh helper scripts di [setup/](file:///setup) dan [swap.sh](file:///swap.sh) wajib mendukung flag `-n` / `--dry-run` serta memeriksa kondisi sebelum melakukan mutasi sistem.
+- Shell Scripting: Validasi terhadap ShellCheck via GitHub Actions dan verifikasi lokal otomatis via [.githooks/pre-commit](.githooks/pre-commit) (`zsh -n` dan `shellcheck`).
+- Idempotency & Safety: Seluruh helper scripts di direktori `setup/` dan [swap.sh](swap.sh) wajib mendukung flag `-n` / `--dry-run` serta memeriksa kondisi sebelum melakukan mutasi sistem.
 - Formatters: EditorConfig (`.editorconfig`) untuk indentasi dan newline.
 - Lua: Stylua (`nvim/.stylua.toml`) untuk pemformatan script konfigurasi Neovim.
 

@@ -37,7 +37,7 @@ graph TD
 ## 2. Request & Execution Flow
 
 ### 2.1 Terminal Startup & Shell Initialization
-1. **Ghostty Execution**: Membaca [config.ghostty](file:///config.ghostty), menerapkan window geometry, font ligatures (*FiraCode Nerd Font Propo*), tema warna *Ayu*, dan mode fullscreen.
+1. **Ghostty Execution**: Membaca [config.ghostty](config.ghostty), menerapkan window geometry, font ligatures (*FiraCode Nerd Font Propo*), tema warna *Ayu*, dan mode fullscreen.
 2. **Environment Sourcing (`.zshenv`)**: Dieksekusi untuk setiap pemanggilan subshell. Membersihkan duplications pada `PATH`, mendefinisikan direktori SDK (Node, Go, Java, Flutter, Android, Maven).
 3. **Login Shell Phase (`.zprofile`)**:
    - Memeriksa flag `__SSH_AGENT_ALREADY_RUN`.
@@ -50,17 +50,18 @@ graph TD
    - Menerapkan custom aliases (`lsd`, `git`, `flutter`, `php artisan`).
    - Memuat file rahasia lokal `~/.zshrc.secret` jika ada.
 
-### 2.2 Tmux Passthrough & Graphics Protocol Flow
+### 2.2 Tmux Passthrough, Layout & Graphics Protocol Flow
 1. Sesi Tmux berjalan dengan `TERM=tmux-256color` dan overrides `xterm-ghostty:RGB`.
 2. Opsi `allow-passthrough on` mengizinkan aplikasi TUI (seperti Neovim atau CLI image viewer) mengirim escape code Kitty Graphics Protocol langsung ke Ghostty.
 3. Fitur `set-clipboard on` memetakan OSC 52 sehingga penyalinan teks di dalam Tmux langsung tersinkron ke macOS clipboard.
+4. Window splitting (`|` dan `-`) serta pembentukan window baru (`c`) mengikat path ke direktori aktif pane saat ini (`-c "#{pane_current_path}"`).
+5. Layout status bar mengadopsi struktur dual-line (`status 2`) di mana baris ke-0 berfungsi sebagai padding-top visual dan baris ke-1 memuat status format.
 
-### 2.3 Remote Podman Smart Multi-Tier Routing Flow
+### 2.3 Remote Podman Smart Dynamic Routing Flow
 1. Pemanggilan `p` atau `docker` di macOS memicu fungsi routing pintar `p()`:
-   - **LAN Probe**: Menguji port 8487 pada `$VIVO_LOCAL_IP` via `nc -z -G 1`. Jika aktif, koneksi diset ke `vivo` dan background worker mematikan local VM Mac jika berjalan.
-   - **Tailscale Linux Probe**: Menguji port 8487 pada `$VIVO_TS_LINUX`. Jika aktif, rute dialihkan ke `vivo-tailscale`.
-   - **Tailscale Windows Probe**: Menguji port 8487 pada `$VIVO_TS_WIN`. Jika aktif, rute dialihkan ke `vivo-tailscale-win`.
-   - **Local Fallback**: Jika server remote offline, sistem otomatis menyalakan dan menggunakan local machine `pod-man`.
+   - **Active Path Probing**: Menguji ketersediaan port 8487 pada IP LAN lokal (`192.168.18.10`) atau IP Tailscale Linux (`100.76.97.96`) secara berurutan dengan timeout 1 detik (`nc -z -G 1`).
+   - **Dynamic Connection Update**: Menyesuaikan connection URI Podman secara on-the-fly (`ssh://k@<target_ip>:8487/run/user/1000/podman/podman.sock`) jika target aktif berubah.
+   - **Host Key Mismatch Auto-Heal**: Helper internal `_p_exec()` secara otomatis membersihkan known_hosts dan menerima SSH host key baru jika mendeteksi key mismatch saat perpindahan rute jaringan.
 2. Pada mesin native Linux, pemeriksaan remote dibypass dan langsung mengeksekusi `podman` lokal.
 
 ## 3. Concurrency & Resource Management
@@ -71,20 +72,21 @@ graph TD
   - Ghostty `scrollback-limit` disetel ke `10000000` baris dengan background blur dan GPU rendering native.
 
 ## 4. Error Handling, Idempotency & Fault Tolerance
-- **Strict Execution di Installer**: [install.sh](file:///install.sh) dan utility script menggunakan `set -eo pipefail` atau `set -euo pipefail` serta helper `abort()` untuk mencegah kegagalan silent saat download/symlink dependencies.
+- **Strict Execution di Installer**: [install.sh](install.sh) dan utility script menggunakan `set -eo pipefail` atau `set -euo pipefail` serta helper `abort()` untuk mencegah kegagalan silent saat download/symlink dependencies.
 - **Idempotency & Dry-Run Standard**:
-  - Seluruh script di [setup/](file:///setup) (`docker.sh`, `fc.sh`, `gitsetup.sh`, `idea.sh`) dan [swap.sh](file:///swap.sh) mendukung opsi `-n` / `--dry-run` untuk simulasi nondestruktif serta memverifikasi precondition (mengecek binary terpasang, direktori eksis, atau entri fstab/sysctl) sebelum mutasi diterapkan.
+  - Seluruh script di direktori `setup/` (`docker.sh`, `fc.sh`, `gitsetup.sh`, `idea.sh`) dan [swap.sh](swap.sh) mendukung opsi `-n` / `--dry-run` untuk simulasi nondestruktif serta memverifikasi precondition (mengecek binary terpasang, direktori eksis, atau entri fstab/sysctl) sebelum mutasi diterapkan.
 - **Defensive Sourcing**:
   - Pengecekan file eksis `[ -f "$file" ]` diterapkan pada seluruh script sebelum pemanggilan `source` atau eksekusi binary (`brew`, `java_home`, `lsd`, dll.).
-  - Di [.zprofile](file:///.zprofile), command `ssh-keygen -lf` dialihkan output error-nya ke `/dev/null` (`2>/dev/null`) agar tidak mencemari terminal jika terdapat symlink kunci yang broken.
+  - Di [.zprofile](.zprofile), command `ssh-keygen -lf` dialihkan output error-nya ke `/dev/null` (`2>/dev/null`) agar tidak mencemari terminal jika terdapat symlink kunci yang broken.
 
 ## 5. Observability & Telemetry
-- **CI Static Analysis**: [.github/workflows/reviewdog.yaml](file:///.github/workflows/reviewdog.yaml) menggunakan GitHub Actions untuk menjalankan `shellcheck` secara otomatis pada setiap pull request melalui `reviewdog`.
+- **CI Static Analysis**: [.github/workflows/reviewdog.yaml](.github/workflows/reviewdog.yaml) menggunakan GitHub Actions untuk menjalankan `shellcheck` secara otomatis pada setiap pull request melalui `reviewdog`.
 - **Runtime Monitoring & Status Telemetry**:
-  - Tmux statusline menampilkan session name, jumlah window, active pane title, jam, tanggal, dan indikator host.
-  - Telemetri daya baterai real-time di-poll via [ka-tmux/scripts/battery.sh](file:///ka-tmux/scripts/battery.sh) setiap interval status Tmux (`status-interval 2`).
+  - Tmux statusline menampilkan session name, jumlah window, active pane title, jam, tanggal, dan indikator host dengan interval refresh 10 detik (`status-interval 10`).
+  - Telemetri daya baterai real-time di-poll via [ka-tmux/scripts/battery.sh](ka-tmux/scripts/battery.sh) menggunakan native bash regex dan caching berkas `/tmp/tmux_battery_cache` (TTL 15 detik) untuk meminimalkan wake-up CPU.
+  - Metrik sistem menu bar macOS dikelola secara terpisah melalui aplikasi native Stats ([Stats.plist](Stats.plist)).
 - **Pre-Commit Security & Syntax Verification Gate**:
-  - [.githooks/pre-commit](file:///.githooks/pre-commit) mengeksekusi inspeksi ganda:
+  - [.githooks/pre-commit](.githooks/pre-commit) mengeksekusi inspeksi ganda:
     1. Pemindaian statis berbasis Python regex terhadap staged changes untuk memblokir kredensial rahasia dan file terlarang (`.env`, private keys).
     2. Validasi sintaks otomatis lokal menggunakan `zsh -n` dan `shellcheck` pada seluruh staged shell script (`.sh`, `.zsh`, `.zshrc`) sebelum commit diizinkan.
 

@@ -2,18 +2,12 @@
 
 Welcome to the **dotfile** repository. This document serves as the high-level entry point, operational constraints, and coding standards for all AI pair-programmers and autonomous agents.
 
-Detailed baseline architectural documents reside inside the [`.context/`](file:///.context) directory.
-
----
-
-## 1. Grounded Context & System Memory
-
-Before planning or executing non-trivial modifications, consult the baseline documentation in `.context/`:
-- [`.context/CODEBASE_MAP.md`](file:///.context/CODEBASE_MAP.md) — Subsystem layout, file responsibilities, and consumers.
-- [`.context/ARCHITECTURE.md`](file:///.context/ARCHITECTURE.md) — Shell lifecycle flow, multiplexer passthrough, and telemetry.
-- [`.context/PROJECT_CONTEXT.md`](file:///.context/PROJECT_CONTEXT.md) — High-level purpose, domain glossary, and boundaries.
-- [`.context/DECISIONS.md`](file:///.context/DECISIONS.md) — Architecture Decision Records (ADRs, append-only).
-- [`.context/TODO.md`](file:///.context/TODO.md) — Active technical debt and immediate improvement items.
+Detailed baseline architectural documents reside inside the `.context/` directory:
+- [.context/CODEBASE_MAP.md](.context/CODEBASE_MAP.md) — Subsystem layout, file responsibilities, and consumers.
+- [.context/ARCHITECTURE.md](.context/ARCHITECTURE.md) — Shell lifecycle flow, multiplexer passthrough, and telemetry.
+- [.context/PROJECT_CONTEXT.md](.context/PROJECT_CONTEXT.md) — High-level purpose, domain glossary, and boundaries.
+- [.context/DECISIONS.md](.context/DECISIONS.md) — Architecture Decision Records (ADRs, append-only).
+- [.context/TODO.md](.context/TODO.md) — Active technical debt and immediate improvement items.
 
 ---
 
