@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 
-CACHE_FILE="/tmp/tmux_battery_cache"
+# Resolve isolated per-user runtime/temp directory to prevent symlink attacks and multi-user collisions
+USER_TMP_DIR="${XDG_RUNTIME_DIR:-}"
+if [ -z "$USER_TMP_DIR" ]; then
+  USER_TMP_DIR="$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null || true)"
+fi
+USER_TMP_DIR="${USER_TMP_DIR:-/tmp}"
+CACHE_FILE="${USER_TMP_DIR%/}/tmux_battery_cache_${UID:-$(id -u)}"
 CACHE_TTL=15
 
 # Return cached output if fresh enough (< CACHE_TTL seconds)
