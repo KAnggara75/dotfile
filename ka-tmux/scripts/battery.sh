@@ -31,9 +31,11 @@ get_battery() {
     if [[ "$batt_info" =~ ([0-9]+)% ]]; then
       percent="${BASH_REMATCH[1]}"
     fi
-    # Detect charging state without external processes
-    if [[ "$batt_info" == *charging* && "$batt_info" != *discharging* ]] || [[ "$batt_info" == *"AC attached"* ]]; then
+    # Detect charging vs AC power (plugged in, not charging) without external processes
+    if [[ "$batt_info" != *"not charging"* ]] && [[ "$batt_info" != *discharging* ]] && [[ "$batt_info" == *charging* ]]; then
       state="charging"
+    elif [[ "$batt_info" == *"AC Power"* ]] || [[ "$batt_info" == *"AC attached"* ]]; then
+      state="ac"
     fi
   elif [ -d /sys/class/power_supply ]; then
     for bat in /sys/class/power_supply/BAT* /sys/class/power_supply/battery; do
@@ -42,7 +44,11 @@ get_battery() {
         if [ -f "$bat/status" ]; then
           local st
           st="$(< "$bat/status")"
-          [[ "$st" =~ [Cc]harging ]] && state="charging"
+          if [[ "$st" == "Charging" || "$st" == "charging" ]]; then
+            state="charging"
+          elif [[ "$st" == "Not charging" || "$st" == "Full" ]]; then
+            state="ac"
+          fi
         fi
         break
       fi
@@ -53,6 +59,8 @@ get_battery() {
 
   if [ "$state" = "charging" ]; then
     icon="󰂄"
+  elif [ "$state" = "ac" ]; then
+    icon="󰚥"
   else
     if [ "$percent" -ge 90 ]; then
       icon="󰁹"
