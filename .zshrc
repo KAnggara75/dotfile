@@ -67,7 +67,7 @@ alias pip="pip3"
 alias swbr="$HOME/dotfile/script/swbr.sh"
 
 # ZSH
-alias reload="source ~/.zshrc && clear -x"
+alias reload="source ~/.zshrc && source ~/.zshenv && clear -x"
 alias zshconfig="code ~/.zshenv ~/.zshrc ~/.zshrc.secret"
 alias ohmyzsh="code ~/.oh-my-zsh"
 alias tmuxconfig="code ~/.tmux.conf"
@@ -135,8 +135,8 @@ alias mgt="_gw ka/KAnggara75/MockGate"
 alias mgta="_gw ka/KAnggara75/MockGate -c"
 alias revi="_gw local/reviewer -c"
 
-alias sele="_gw ka/selenium"
-alias selena="_gw ka/selenium -c"
+alias sele="_gw ifg/selenium"
+alias selena="_gw ifg/selenium -c"
 
 alias aodb="_gw ifg/aodb -c"
 alias aops="_gw ifg/aops"
@@ -242,27 +242,27 @@ alias hl='helm list'
 alias k='kubectl'
 alias kga="k get all"
 alias kgp='k get pod'
-alias kgpa='k get pod -A'
+alias kgpa='k get pod -A -o wide'
 alias kgs='k get svc'
 alias kgsa='k get svc -A'
 alias kgn='k get ns'
-alias kgi='k get ingress -A'
+alias kgi='k get ingress -A -o wide'
 alias kpf='k port-forward'
 alias kge="k events"
 alias ktest="k apply --dry-run=client -f"
 
 kcfg() {
-    export KUBECONFIG="$HOME/work/kubeconfig/$1.yaml"
+    export KUBECONFIG="$HOME/work/ifg/kubeconfig/$1.yaml"
 }
 
 kk() {
     local cfg="$1"
     shift
-    KUBECONFIG="$HOME/work/kubeconfig/${cfg}.yaml" kubectl "$@"
+    KUBECONFIG="$HOME/work/ifg/kubeconfig/${cfg}.yaml" kubectl "$@"
 }
 
 kls() {
-    find "$HOME/work/kubeconfig" -name "*.yaml" -exec basename {} .yaml \;
+    find "$HOME/work/ifg/kubeconfig" -name "*.yaml" -exec basename {} .yaml \;
 }
 
 
