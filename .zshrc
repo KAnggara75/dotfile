@@ -120,6 +120,8 @@ _gw() {
 	fi
 }
 
+alias agyc="agy -c"
+
 alias dev="cd $HOME/dev"
 alias wp="cd $HOME/work"
 alias yt="cd $HOME/YouTube"
