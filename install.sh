@@ -125,6 +125,15 @@ kanggara_config() {
   ln -sf "${DOTFILE_DIR}/.zprofile" "${HOME}/.zprofile"
   ln -sf "${DOTFILE_DIR}/.zsh_history" "${HOME}/.zsh_history"
 
+  # Salin template .zshrc.secret.example ke .zshrc.secret jika belum ada, lalu buat symlink
+  if [ ! -f "${DOTFILE_DIR}/.zshrc.secret" ] && [ -f "${DOTFILE_DIR}/.zshrc.secret.example" ]; then
+    cp "${DOTFILE_DIR}/.zshrc.secret.example" "${DOTFILE_DIR}/.zshrc.secret"
+    chmod 600 "${DOTFILE_DIR}/.zshrc.secret"
+  fi
+  if [ -f "${DOTFILE_DIR}/.zshrc.secret" ]; then
+    ln -sf "${DOTFILE_DIR}/.zshrc.secret" "${HOME}/.zshrc.secret"
+  fi
+
   # Abaikan perubahan lokal pada .zsh_history agar tidak terlacak git
   if [ -d "${DOTFILE_DIR}/.git" ]; then
     git -C "${DOTFILE_DIR}" update-index --skip-worktree .zsh_history 2>/dev/null || true
