@@ -5,3 +5,5 @@ bin/*
 *.sh=
 .zshrc.local
 .zshrc.secret
+.zshrc.secret.*
+!.zshrc.secret.example
