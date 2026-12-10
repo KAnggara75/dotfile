@@ -135,5 +135,9 @@ export PATH
 # ----------------------------------------------------------------------------
 # Sensitive / Local Secrets Loader
 # ----------------------------------------------------------------------------
-[[ -f "$HOME/.zshrc.secret" ]] && source "$HOME/.zshrc.secret"
-[[ -f "${ZDOTDIR:-$HOME}/dotfile/.zshrc.secret" ]] && source "${ZDOTDIR:-$HOME}/dotfile/.zshrc.secret"
+if [[ -f "$HOME/.zshrc.secret" ]]; then
+	source "$HOME/.zshrc.secret"
+fi
+if [[ -f "${ZDOTDIR:-$HOME}/dotfile/.zshrc.secret" ]]; then
+	source "${ZDOTDIR:-$HOME}/dotfile/.zshrc.secret"
+fi
