@@ -68,9 +68,9 @@ alias swbr="$HOME/dotfile/script/swbr.sh"
 
 # ZSH
 alias reload="source ~/.zshrc && source ~/.zshenv && clear -x"
-alias zshconfig="code ~/.zshenv ~/.zshrc ~/.zshrc.secret"
-alias ohmyzsh="code ~/.oh-my-zsh"
-alias tmuxconfig="code ~/.tmux.conf"
+alias zshconfig="rscode ~/.zshenv ~/.zshrc ~/.zshrc.secret"
+alias ohmyzsh="rscode ~/.oh-my-zsh"
+alias tmuxconfig="rscode ~/.tmux.conf"
 
 # TMUX
 alias ide='tmux split-window -v -p 30 && tmux split-window -h -p 66 && tmux split-window -h -p 50'
@@ -79,7 +79,8 @@ alias ide='tmux split-window -v -p 30 && tmux split-window -h -p 66 && tmux spli
 alias clear="clear -x"
 alias c="clear -x"
 alias st="stree ."
-alias cod="code ."
+alias cod="rscode ."
+alias code="rscode"
 alias rmnm="rm -rf node_modules"
 alias iphone="open -a simulator"
 
